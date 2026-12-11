@@ -1,0 +1,26 @@
+<%- include('partials/header', { title: type === 'student' ? 'Edit student' : 'Edit supervisor' }) %>
+<section class="form-card narrow">
+  <h1>Edit <%= type %></h1>
+  <% if (type === 'student') { %>
+    <form method="post" action="/admin/students/<%= person.studentRegNumber %>/edit">
+      <label>Registration number</label><input value="<%= person.studentRegNumber %>" disabled>
+      <label>First name</label><input name="firstName" value="<%= person.studentFirstName %>" required>
+      <label>Last name</label><input name="lastName" value="<%= person.studentLastName %>" required>
+      <label>Gender</label><select name="gender" required><option value="Male" <%= person.studentGender === 'Male' ? 'selected' : '' %>>Male</option><option value="Female" <%= person.studentGender === 'Female' ? 'selected' : '' %>>Female</option></select>
+      <label>Email</label><input type="email" name="email" value="<%= person.studentEmail %>" required>
+      <label>Phone</label><input name="phone" value="<%= person.studentPhoneNumber %>" required>
+      <label>New password (leave blank to keep current password)</label><input type="password" name="password" minlength="6">
+      <button class="btn">Save changes</button> <a class="btn secondary" href="/admin">Cancel</a>
+    </form>
+  <% } else { %>
+    <form method="post" action="/admin/supervisors/<%= person.supervisorEmail %>/edit">
+      <label>Email / Login ID (cannot be changed)</label><input value="<%= person.supervisorEmail %>" disabled>
+      <label>First name</label><input name="firstName" value="<%= person.firstName %>" required>
+      <label>Last name</label><input name="lastName" value="<%= person.lastName %>" required>
+      <label>Phone</label><input name="phone" value="<%= person.phoneNumber %>" required>
+      <label>New password (leave blank to keep current password)</label><input type="password" name="password" minlength="6">
+      <button class="btn">Save changes</button> <a class="btn secondary" href="/admin">Cancel</a>
+    </form>
+  <% } %>
+</section>
+<%- include('partials/footer') %>

@@ -1,0 +1,11 @@
+<%- include('partials/header', { title: 'Add supervisor' }) %>
+<section class="form-card narrow"><h1>Create supervisor account</h1>
+<form method="post" action="/admin/supervisors">
+<label>Email</label><input type="email" name="email" required>
+<label>First name</label><input name="firstName" required>
+<label>Last name</label><input name="lastName" required>
+<label>Phone</label><input name="phone" required>
+<label>Temporary password (minimum 6 characters)</label><input type="password" name="password" minlength="6" required>
+<button class="btn">Create supervisor</button>
+</form></section>
+<%- include('partials/footer') %>

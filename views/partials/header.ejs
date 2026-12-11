@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title || 'RP/FYP Portal' %></title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">RP/FYP Portal</a>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/projects">Projects</a>
+    <% if (user && user.role === 'student') { %><a href="/projects/new">Submit proposal</a><% } %>
+    <% if (user && user.role === 'admin') { %><a href="/admin">Admin</a><% } %>
+    <% if (user && user.role === 'supervisor') { %><a href="/supervisor">My students</a><% } %>
+    <% if (!user) { %><a href="/login">Login</a><a href="/register">Register</a><% } %>
+    <% if (user) { %>
+      <span class="signed"> <%= user.loginId %> </span>
+      <form class="inline" method="post" action="/logout"><button class="link-button">Logout</button></form>
+    <% } %>
+  </nav>
+</header>
+<main class="container">
+  <% if (message) { %><div class="notice"><%= message %></div><% } %>

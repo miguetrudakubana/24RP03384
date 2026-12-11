@@ -1,0 +1,16 @@
+{
+  "name": "rpmc-fyp-portal",
+  "version": "1.0.0",
+  "description": "RP Musanze College Final Year Project Portal - Level 3 CAT",
+  "main": "index.js",
+  "scripts": { "start": "node index.js", "dev": "node --watch index.js" },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0",
+    "express-session": "^1.18.1",
+    "mysql2": "^3.11.3",
+    "sequelize": "^6.37.5"
+  }
+}

@@ -1,0 +1,10 @@
+<%- include('partials/header', { title: 'Project messages' }) %>
+<h1>Messages: <%= project.projectName %></h1>
+<div class="chat">
+  <% if (!messages.length) { %><p class="empty">No messages yet. Start the conversation below.</p><% } %>
+  <% messages.forEach(m => { %><div class="message"><p><strong><%= m.senderLoginId %></strong></p><p><%= m.content %></p><span class="small"><%= m.createdAt.toLocaleString() %></span></div><% }) %>
+</div>
+<form method="post" action="/projects/<%= project.projectCode %>/messages" class="form-card">
+<label>Your message</label><textarea name="content" rows="3" required></textarea><button class="btn">Send message</button>
+</form>
+<%- include('partials/footer') %>

@@ -1,0 +1,21 @@
+<%- include('partials/header', { title: 'Login' }) %>
+<section class="form-card narrow">
+  <h1>Login</h1>
+  <% if (typeof error !== 'undefined' && error) { %><div class="error"><%= error %></div><% } %>
+  <form method="post" action="/login">
+    <label>Login as</label>
+    <select name="role" required>
+      <option value="">Choose your role</option>
+      <option value="student">Student</option>
+      <option value="supervisor">Supervisor</option>
+      <option value="admin">Admin</option>
+    </select>
+    <label>Registration number / Email</label><input name="loginId" required>
+    <label>Password</label><input type="password" name="password" required>
+    <button class="btn full">Login</button>
+  </form>
+  <p>Student? <a href="/register">Create an account</a>.</p>
+  <p class="small">Administrator: admin / Admin123!</p>
+  <p class="small">Supervisor: supervisor@rpmc.ac.rw / Supervisor123!</p>
+</section>
+<%- include('partials/footer') %>

@@ -1,0 +1,13 @@
+<%- include('partials/header', { title: project.projectName }) %>
+<article class="card">
+  <span class="status <%= project.status.toLowerCase() %>"><%= project.status %></span>
+  <h1><%= project.projectName %></h1>
+  <p class="small">Student: <%= project.Student ? project.Student.studentFirstName + ' ' + project.Student.studentLastName : 'Not listed' %></p>
+  <h3>Problem statement</h3><p><%= project.projectProblems %></p>
+  <h3>Proposed solution</h3><p><%= project.projectSolutions %></p>
+  <h3>Abstract</h3><p><%= project.projectAbstract %></p>
+  <p class="small">Program: <%= project.Option ? project.Option.optionName : project.optionCode %></p>
+  <% if (project.Student && project.Student.Supervisor) { %><p>Supervisor: <%= project.Student.Supervisor.firstName %> <%= project.Student.Supervisor.lastName %></p><% } %>
+  <% if (user && project.Student && project.Student.supervisorEmail && ((user.role === 'student' && user.loginId === project.studentRegNumber) || (user.role === 'supervisor' && user.loginId === project.Student.supervisorEmail))) { %><a class="btn" href="/projects/<%= project.projectCode %>/messages">Open messages</a><% } %>
+</article>
+<%- include('partials/footer') %>

@@ -1,0 +1,94 @@
+<%- include('partials/header', { title: 'Administrator dashboard' }) %>
+<div class="page-heading"><div><h1>Program administrator</h1><p>View registered students, review proposals and assign supervisors.</p></div><a class="btn" href="/admin/supervisors/new">Add supervisor</a></div>
+
+<h2>Registered students and supervisor assignment</h2>
+<p class="small">Assign a supervisor to each student here. A supervisor can be assigned to multiple students, and all projects submitted by each student will belong to that supervisor for review.</p>
+<% if (!students.length) { %><p class="empty">No students have registered yet.</p><% } else { %>
+<div class="card">
+  <div class="student-search">
+    <input type="search" id="studentSearch" placeholder="Search by registration number, name, email, phone, gender or status..." aria-label="Search registered students">
+    <button type="button" class="btn secondary" id="clearStudentSearch">Clear</button>
+  </div>
+  <p class="small" id="studentSearchCount"><%= students.length %> student(s) found.</p>
+  <div class="table-wrap"><table id="studentsTable">
+    <thead><tr><th>Registration number</th><th>Student name</th><th>Email</th><th>Phone</th><th>Gender</th><th>Proposal status</th><th>Assigned supervisor</th><th>Actions</th></tr></thead>
+    <tbody><% students.forEach(s => { %>
+      <tr class="student-row"><td><%= s.studentRegNumber %></td><td><%= s.studentFirstName %> <%= s.studentLastName %></td><td><%= s.studentEmail %></td><td><%= s.studentPhoneNumber %></td><td><%= s.studentGender %></td><td>
+        <% if (s.Projects && s.Projects.length > 0) { %>
+          <span class="status approved">Submitted</span>
+        <% } else { %>
+          <span class="status pending">Not Submitted</span>
+        <% } %>
+      </td><td>
+        <form method="post" action="/admin/students/<%= encodeURIComponent(s.studentRegNumber) %>/assign-supervisor" class="inline-form">
+          <select name="supervisorEmail" aria-label="Assign supervisor to <%= s.studentRegNumber %>">
+            <option value="">Unassigned</option>
+            <% supervisors.forEach(supervisor => { %>
+              <option value="<%= supervisor.supervisorEmail %>" <%= s.supervisorEmail === supervisor.supervisorEmail ? 'selected' : '' %>><%= supervisor.firstName %> <%= supervisor.lastName %></option>
+            <% }) %>
+          </select>
+          <button class="btn">Save</button>
+        </form>
+      </td><td><div class="actions"><a class="btn secondary" href="/admin/students/<%= encodeURIComponent(s.studentRegNumber) %>/edit">Edit</a><form method="post" action="/admin/students/<%= encodeURIComponent(s.studentRegNumber) %>/delete" onsubmit="return confirm('Delete this student account and all their project records?')"><button class="btn danger">Delete</button></form></div></td></tr>
+    <% }) %></tbody>
+  </table></div>
+  <p class="empty" id="noStudentMatches" hidden>No students match your search.</p>
+</div>
+<% } %>
+
+<h2>Registered supervisors</h2>
+<% if (!supervisors.length) { %><p class="empty">No supervisors have been registered yet.</p><% } else { %>
+<div class="card"><div class="table-wrap"><table>
+  <thead><tr><th>Email / Login ID</th><th>Supervisor name</th><th>Phone</th><th>Actions</th></tr></thead>
+  <tbody><% supervisors.forEach(s => { %><tr>
+    <td><%= s.supervisorEmail %></td><td><%= s.firstName %> <%= s.lastName %></td><td><%= s.phoneNumber %></td>
+    <td><div class="actions"><a class="btn secondary" href="/admin/supervisors/<%= encodeURIComponent(s.supervisorEmail) %>/edit">Edit</a><form method="post" action="/admin/supervisors/<%= encodeURIComponent(s.supervisorEmail) %>/delete" onsubmit="return confirm('Delete this supervisor account? Their assigned students will become unassigned.')"><button class="btn danger">Delete</button></form></div></td>
+  </tr><% }) %></tbody>
+</table></div></div>
+<% } %>
+
+<h2>Project proposals</h2>
+<p class="small">Project supervision is managed at student level above, so one assignment covers all projects submitted by that student.</p>
+<% if (!projects.length) { %><p class="empty">No proposals submitted yet. Registered students will appear above as soon as they create an account.</p><% } %>
+<% projects.forEach(p => { %>
+<article class="card project">
+  <div class="split"><h3><%= p.projectName %></h3><span class="status <%= p.status.toLowerCase() %>"><%= p.status %></span></div>
+  <p><%= p.projectAbstract %></p>
+  <p class="small">Student: <%= p.Student ? p.Student.studentRegNumber + ' – ' + p.Student.studentFirstName + ' ' + p.Student.studentLastName : p.studentRegNumber %> | Option: <%= p.Option ? p.Option.optionName : p.optionCode %></p>
+  <p class="small">Supervisor: <%= p.Student && p.Student.Supervisor ? p.Student.Supervisor.firstName + ' ' + p.Student.Supervisor.lastName : 'Not assigned' %></p>
+  <div class="actions">
+    <form method="post" action="/admin/projects/<%= p.projectCode %>/delete" onsubmit="return confirm('Are you sure you want to permanently delete this project?')"><button class="btn danger">Delete project</button></form>
+  </div>
+</article>
+<% }) %>
+<script>
+  const studentSearch = document.getElementById('studentSearch');
+  const clearStudentSearch = document.getElementById('clearStudentSearch');
+  const studentRows = document.querySelectorAll('#studentsTable .student-row');
+  const studentSearchCount = document.getElementById('studentSearchCount');
+  const noStudentMatches = document.getElementById('noStudentMatches');
+
+  if (studentSearch) {
+    function filterStudents() {
+      const query = studentSearch.value.trim().toLowerCase();
+      let visibleCount = 0;
+
+      studentRows.forEach(row => {
+        const matches = row.textContent.toLowerCase().includes(query);
+        row.hidden = !matches;
+        if (matches) visibleCount++;
+      });
+
+      studentSearchCount.textContent = visibleCount + ' student(s) found.';
+      noStudentMatches.hidden = visibleCount !== 0;
+    }
+
+    studentSearch.addEventListener('input', filterStudents);
+    clearStudentSearch.addEventListener('click', () => {
+      studentSearch.value = '';
+      filterStudents();
+      studentSearch.focus();
+    });
+  }
+</script>
+<%- include('partials/footer') %>

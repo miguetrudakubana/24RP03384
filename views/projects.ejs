@@ -1,0 +1,35 @@
+<%- include('partials/header', { title: 'Projects' }) %>
+<div class="page-heading"><div><h1>Project library</h1><p>All approved projects are available for every student, including newly registered students.</p></div></div>
+<form class="search" method="get" action="/projects">
+  <input name="q" value="<%= q %>" placeholder="Search name, abstract, problem, solution or study option">
+  <button class="btn">Search</button>
+  <% if (q) { %><a class="btn secondary" href="/projects">Clear</a><% } %>
+</form>
+<h2>Approved projects</h2>
+<% if (!projects.length) { %>
+  <p class="empty"><%= q ? `No approved projects match "${q}". Try another keyword.` : "No approved projects have been published yet." %></p>
+<% } %>
+<% projects.forEach(p => { %>
+  <article class="card project">
+    <h3><a href="/projects/<%= p.projectCode %>"><%= p.projectName %></a></h3>
+    <p><%= p.projectAbstract %></p>
+    <p class="small">Option: <%= p.Option ? p.Option.optionName : p.optionCode %></p>
+  </article>
+<% }) %>
+<% if (user && user.role === 'student') { %>
+  <div class="page-heading"><h2>My proposals</h2><a class="btn" href="/projects/new">Submit proposal</a></div>
+  <% if (!myProjects.length) { %><p class="empty">You have not submitted a proposal yet.</p><% } %>
+  <% myProjects.forEach(p => { %>
+    <article class="card project">
+      <div class="split"><h3><a href="/projects/<%= p.projectCode %>"><%= p.projectName %></a></h3><span class="status <%= p.status.toLowerCase() %>"><%= p.status %></span></div>
+      <p><%= p.projectAbstract %></p>
+      <p class="small">Option: <%= p.Option ? p.Option.optionName : p.optionCode %></p>
+      <div class="actions">
+        <% if (p.status === 'Pending') { %><a class="btn secondary" href="/projects/<%= p.projectCode %>/edit">Edit</a><% } %>
+        <% if (p.status !== 'Approved') { %><form method="post" action="/projects/<%= p.projectCode %>/delete" onsubmit="return confirm('Delete this proposal?')"><button class="btn danger">Delete</button></form><% } else { %><span class="small">Approved projects cannot be deleted by students.</span><% } %>
+      </div>
+      <% if (p.Student && p.Student.supervisorEmail) { %><a href="/projects/<%= p.projectCode %>/messages">Open supervisor messages</a><% } %>
+    </article>
+  <% }) %>
+<% } %>
+<%- include('partials/footer') %>

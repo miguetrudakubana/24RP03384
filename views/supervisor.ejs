@@ -1,0 +1,31 @@
+<%- include('partials/header', { title: 'Supervisor dashboard' }) %>
+<h1>My assigned students</h1>
+<p>Each student assigned to you appears below. You can review and approve or reject every project they submit.</p>
+<% if (!students.length) { %><p class="empty">No students have been assigned to you yet. Contact the administrator.</p><% } %>
+<% students.forEach(student => { %>
+  <section class="card">
+    <div class="split">
+      <h2><%= student.studentFirstName %> <%= student.studentLastName %></h2>
+      <span class="small"><%= student.studentRegNumber %></span>
+    </div>
+    <p class="small"><%= student.studentEmail %> | <%= student.studentPhoneNumber %></p>
+    <% if (!student.Projects || !student.Projects.length) { %>
+      <p class="empty">This student has not submitted a project yet.</p>
+    <% } %>
+    <% (student.Projects || []).forEach(p => { %>
+      <article class="project">
+        <div class="split"><h3><a href="/projects/<%= p.projectCode %>"><%= p.projectName %></a></h3><span class="status <%= p.status.toLowerCase() %>"><%= p.status %></span></div>
+        <p class="small">Option: <%= p.Option ? p.Option.optionName : p.optionCode %></p>
+        <p><%= p.projectAbstract %></p>
+        <% if (p.status !== 'Approved') { %>
+          <div class="actions">
+            <form method="post" action="/supervisor/projects/<%= p.projectCode %>/decision"><input type="hidden" name="status" value="Approved"><button class="btn">Approve project</button></form>
+            <form method="post" action="/supervisor/projects/<%= p.projectCode %>/decision"><input type="hidden" name="status" value="Rejected"><button class="btn danger">Reject project</button></form>
+          </div>
+        <% } %>
+        <a href="/projects/<%= p.projectCode %>/messages">Message student</a>
+      </article>
+    <% }) %>
+  </section>
+<% }) %>
+<%- include('partials/footer') %>
